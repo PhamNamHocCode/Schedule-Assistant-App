@@ -3,16 +3,10 @@ from datetime import datetime, timedelta
 from underthesea import word_tokenize
 from dateutil.parser import parse as dateutil_parse
 
-# ====================================================================
-# BƯỚC 1: PHÂN ĐOẠN TỪ & TIỀN XỬ LÝ (Preprocessing)
-# ====================================================================
-
+# 1: PHÂN ĐOẠN TỪ & TIỀN XỬ LÝ (Preprocessing)
 def preprocess(text: str) -> str:
     """
     Chuẩn hóa câu tiếng Việt
-    - Chuyển chữ thường
-    - Ghép các cụm từ quan trọng (thứ 2, ngày mai...)
-    - Xử lý viết tắt
     """
     text = text.lower().strip()
     text = re.sub(r'\s+', ' ', text)  # Loại bỏ khoảng trắng thừa
@@ -55,9 +49,9 @@ def preprocess(text: str) -> str:
     
     return text
 
-# ====================================================================
-# BƯỚC 2: TRÍCH XUẤT THỰC THỂ (Entity Extraction - Rule-based)
-# ====================================================================
+
+# 2: TRÍCH XUẤT THỰC THỂ (Entity Extraction - Rule-based)
+
 
 def extract_entities(text: str) -> dict:
     """
@@ -156,9 +150,9 @@ def extract_entities(text: str) -> dict:
     
     return entities
 
-# ====================================================================
-# BƯỚC 3: TRÍCH XUẤT TÊN SỰ KIỆN (Event Name Extraction)
-# ====================================================================
+
+# 3: TRÍCH XUẤT TÊN SỰ KIỆN (Event Name Extraction)
+
 
 def extract_event_name(original_text: str, entities: dict) -> str:
     """
@@ -214,9 +208,9 @@ def extract_event_name(original_text: str, entities: dict) -> str:
     
     return text if text else None
 
-# ====================================================================
-# BƯỚC 4: PHÂN TÍCH THỜI GIAN (Time Parsing)
-# ====================================================================
+
+# 4: PHÂN TÍCH THỜI GIAN (Time Parsing)
+
 
 def parse_vietnamese_time(text: str) -> datetime:
     """
@@ -348,9 +342,9 @@ def parse_vietnamese_time(text: str) -> datetime:
     except ValueError:
         return None
 
-# ====================================================================
-# BƯỚC 5: HỢP NHẤT & XỬ LÝ LỖI (Validation)
-# ====================================================================
+
+# 5: HỢP NHẤT & XỬ LÝ LỖI (Validation)
+
 
 def parse_sentence(sentence: str) -> dict:
     """
@@ -369,19 +363,19 @@ def parse_sentence(sentence: str) -> dict:
     if not sentence or len(sentence.strip()) < 3:
         return {"error": "Câu quá ngắn hoặc rỗng."}
     
-    # Bước 1: Tiền xử lý
+    # 1: Tiền xử lý
     text = preprocess(sentence)
     
-    # Bước 2+3: Trích xuất entities
+    # 2+3: Trích xuất entities
     entities = extract_entities(text)
     
-    # Bước 3: Trích xuất tên sự kiện
+    # 3: Trích xuất tên sự kiện
     event_name = extract_event_name(text, entities)
     
     if not event_name:
         return {"error": "Không thể xác định tên sự kiện."}
     
-    # Bước 4: Phân tích thời gian
+    # 4: Phân tích thời gian
     start_time_dt = parse_vietnamese_time(text)
     
     if not start_time_dt:
@@ -395,7 +389,7 @@ def parse_sentence(sentence: str) -> dict:
         end_time_dt = start_time_dt + timedelta(minutes=entities["duration_minutes"])
         end_time_iso = end_time_dt.isoformat()
     
-    # Bước 5: Hợp nhất kết quả
+    # 5: Hợp nhất kết quả
     return {
         "event": event_name,
         "start_time": start_time_iso,
@@ -404,9 +398,9 @@ def parse_sentence(sentence: str) -> dict:
         "reminder_minutes": entities["reminder_minutes"]
     }
 
-# ====================================================================
+
 # TEST MODULE (Chạy trực tiếp file này để test)
-# ====================================================================
+
 
 if __name__ == "__main__":
     test_cases = [
