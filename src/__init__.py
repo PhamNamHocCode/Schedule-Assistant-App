@@ -1,0 +1,3 @@
+"""
+Schedule Assistant Application
+"""
